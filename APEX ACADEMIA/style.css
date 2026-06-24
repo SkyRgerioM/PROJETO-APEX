@@ -1,0 +1,79 @@
+
+*:focus-visible {
+    outline: 3px solid #adff2f;
+    outline-offset: 2px;
+}
+
+/* Suavização de transições de tema e abas */
+.theme-transition {
+    transition: background-color 0.3s ease,
+                border-color 0.3s ease,
+                text-shadow 0.3s ease,
+                color 0.2s ease;
+}
+
+/* Remove setas dos inputs numéricos (Chrome / Safari) */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Remove setas dos inputs numéricos (Firefox) */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* Área de toque mínima para mobile */
+button, input, a, select, textarea {
+    touch-action: manipulation;
+}
+
+/* ================================
+   SCROLLBAR CUSTOMIZADA
+   ================================ */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #090d16;
+}
+::-webkit-scrollbar-thumb {
+    background: #27354f;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #adff2f;
+}
+
+/* ================================
+   ALTO CONTRASTE (WCAG)
+   ================================ */
+.high-contrast {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+.high-contrast .bg-cardBg,
+.high-contrast .bg-darkBg,
+.high-contrast .bg-slate-900 {
+    background-color: #000000 !important;
+    border-color: #ffffff !important;
+}
+.high-contrast text,
+.high-contrast p,
+.high-contrast span,
+.high-contrast h1,
+.high-contrast h2,
+.high-contrast h3,
+.high-contrast h4 {
+    color: #ffffff !important;
+}
+.high-contrast .text-neon {
+    color: #ffff00 !important;
+}
+.high-contrast button {
+    border: 2px solid #ffffff !important;
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}

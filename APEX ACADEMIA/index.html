@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocolo Apex - Treino Biomecânico & Interfaces</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Cores customizadas do Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        neon: '#adff2f',
+                        darkBg: '#090d16',
+                        cardBg: '#131926',
+                        lightBg: '#f8fafc',
+                        lightCard: '#ffffff'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- CSS externo -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="app-body" class="h-full flex flex-col justify-between font-sans selection:bg-neon selection:text-slate-950 bg-darkBg text-slate-100 theme-transition">
+
+    <!-- ============================== -->
+    <!-- TELA DE LOGIN                  -->
+    <!-- ============================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
+        <div class="bg-cardBg border border-slate-800 p-8 rounded-2xl max-w-md w-full shadow-2xl space-y-6">
+            <div class="text-center">
+                <div class="inline-flex p-3 bg-neon/10 rounded-xl border border-neon/30 mb-3">
+                    <i data-lucide="shield-check" class="w-8 h-8 text-neon"></i>
+                </div>
+                <h2 class="text-2xl font-black tracking-wider text-slate-100 uppercase">Acesso Restrito</h2>
+                <p class="text-xs text-slate-400 mt-1">Insira suas credenciais acadêmicas do CEUB para validar o projeto</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1">RA do Estudante</label>
+                    <input type="text" id="login-ra" required placeholder="Ex: 22551625"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:border-neon focus:outline-none transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Senha Acadêmica</label>
+                    <input type="password" id="login-password" required placeholder="••••••••"
+                        class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:border-neon focus:outline-none transition-colors">
+                </div>
+                <button type="submit"
+                    class="w-full py-3 bg-neon text-slate-950 font-black rounded-xl hover:bg-neon/90 transition-all uppercase tracking-wider text-sm shadow-lg shadow-neon/10">
+                    Entrar no Sistema
+                </button>
+                <div class="text-center">
+                    <button type="button" onclick="bypassLogin()"
+                        class="text-xs text-slate-500 hover:text-slate-300 transition-colors underline">
+                        Entrar como Convidado (Modo Avaliação)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================== -->
+    <!-- APP PRINCIPAL                  -->
+    <!-- ============================== -->
+    <div id="main-app" class="hidden h-full flex flex-col justify-between">
+
+        <!-- HEADER -->
+        <header class="bg-darkBg/95 border-b border-slate-800 sticky top-0 z-40 p-4 theme-transition">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-neon/10 rounded-lg border border-neon/30">
+                        <i data-lucide="activity" class="w-6 h-6 text-neon animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-black tracking-wider text-slate-100">
+                            PROTOCOLO <span class="text-neon">APEX</span>
+                        </h1>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">CEUB • Engenharia de Interfaces</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="toggleDarkMode()" title="Alternar Tema"
+                        class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300">
+                        <i data-lucide="sun" id="theme-icon" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="changeFontSize(1)" title="Aumentar Fonte"
+                        class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 font-bold text-xs">A+</button>
+                    <button onclick="changeFontSize(-1)" title="Diminuir Fonte"
+                        class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 font-bold text-xs">A-</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVEGAÇÃO -->
+        <nav class="bg-slate-900 border-b border-slate-800 py-2 sticky top-[73px] z-30 theme-transition">
+            <div class="max-w-7xl mx-auto px-4 flex flex-wrap gap-2 justify-center md:justify-start">
+                <button onclick="switchTab('atlas')" id="nav-btn-atlas"
+                    class="nav-tab-btn px-4 py-2 rounded-lg text-xs font-black bg-slate-950 text-neon border border-neon/20 transition-all uppercase tracking-wider">
+                    <i data-lucide="swatchbook" class="inline-block w-3.5 h-3.5 mr-1.5"></i> Atlas Biomecânico
+                </button>
+                <button onclick="switchTab('ficha')" id="nav-btn-ficha"
+                    class="nav-tab-btn px-4 py-2 rounded-lg text-xs font-black text-slate-400 transition-all uppercase tracking-wider">
+                    <i data-lucide="clipboard-list" class="inline-block w-3.5 h-3.5 mr-1.5"></i> Ficha Ativa
+                </button>
+                <button onclick="switchTab('calculator')" id="nav-btn-calculator"
+                    class="nav-tab-btn px-4 py-2 rounded-lg text-xs font-black text-slate-400 transition-all uppercase tracking-wider">
+                    <i data-lucide="calculator" class="inline-block w-3.5 h-3.5 mr-1.5"></i> Calculadora 1RM
+                </button>
+                <button onclick="switchTab('design')" id="nav-btn-design"
+                    class="nav-tab-btn px-4 py-2 rounded-lg text-xs font-black text-slate-400 transition-all uppercase tracking-wider">
+                    <i data-lucide="sparkles" class="inline-block w-3.5 h-3.5 mr-1.5"></i> Acessibilidade & UX
+                </button>
+            </div>
+        </nav>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main id="main-content-container" class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 pb-20">
+
+            <!-- ======================== -->
+            <!-- ABA 1: ATLAS BIOMECÂNICO -->
+            <!-- ======================== -->
+            <section id="tab-atlas" class="tab-content space-y-6">
+
+                <!-- Carrossel -->
+                <div class="relative bg-cardBg rounded-2xl border border-slate-800 overflow-hidden h-48 md:h-64 shadow-xl">
+                    <div id="carousel-container" class="h-full flex transition-transform duration-500 ease-in-out">
+                        <!-- Slide 1 -->
+                        <div class="w-full h-full shrink-0 relative bg-slate-950">
+                            <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-transparent to-transparent z-10"></div>
+                            <div class="absolute bottom-6 left-6 z-20 space-y-1">
+                                <span class="px-2 py-0.5 bg-neon text-slate-950 text-[10px] font-black uppercase rounded">Precisão Biomecânica</span>
+                                <h3 class="text-lg md:text-xl font-bold text-white">Anatomia de Alta Precisão</h3>
+                                <p class="text-xs text-slate-300">Cada porção muscular exige uma angulação ideal de trabalho mecânico.</p>
+                            </div>
+                            <div class="w-full h-full flex items-center justify-center bg-slate-900">
+                                <i data-lucide="layers" class="w-20 h-20 text-neon/10"></i>
+                            </div>
+                        </div>
+                        <!-- Slide 2 -->
+                        <div class="w-full h-full shrink-0 relative bg-slate-950">
+                            <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-transparent to-transparent z-10"></div>
+                            <div class="absolute bottom-6 left-6 z-20 space-y-1">
+                                <span class="px-2 py-0.5 bg-neon text-slate-950 text-[10px] font-black uppercase rounded">Ciência do Treino</span>
+                                <h3 class="text-lg md:text-xl font-bold text-white">Treino Baseado em Evidências</h3>
+                                <p class="text-xs text-slate-300">Elimine o empirismo e otimize seus resultados musculares.</p>
+                            </div>
+                            <div class="w-full h-full flex items-center justify-center bg-slate-900">
+                                <i data-lucide="git-branch" class="w-20 h-20 text-neon/10"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 z-30 p-2 bg-slate-950/60 border border-slate-800 hover:bg-neon hover:text-slate-950 rounded-full text-slate-300 transition-all">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 z-30 p-2 bg-slate-950/60 border border-slate-800 hover:bg-neon hover:text-slate-950 rounded-full text-slate-300 transition-all">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Seletores de Grupos Musculares -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                    <button onclick="selectMuscleGroup('peito')" id="btn-group-peito"
+                        class="muscle-group-btn flex items-center justify-between p-3 rounded-lg bg-neon text-slate-950 font-bold text-sm transition-all">
+                        <span>Peitorais</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="selectMuscleGroup('costas')" id="btn-group-costas"
+                        class="muscle-group-btn flex items-center justify-between p-3 rounded-lg bg-cardBg border border-slate-800 text-slate-300 text-sm transition-all">
+                        <span>Dorsais</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="selectMuscleGroup('biceps')" id="btn-group-biceps"
+                        class="muscle-group-btn flex items-center justify-between p-3 rounded-lg bg-cardBg border border-slate-800 text-slate-300 text-sm transition-all">
+                        <span>Bíceps</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="selectMuscleGroup('triceps')" id="btn-group-triceps"
+                        class="muscle-group-btn flex items-center justify-between p-3 rounded-lg bg-cardBg border border-slate-800 text-slate-300 text-sm transition-all">
+                        <span>Tríceps</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="selectMuscleGroup('pernas')" id="btn-group-pernas"
+                        class="muscle-group-btn flex items-center justify-between p-3 rounded-lg bg-cardBg border border-slate-800 text-slate-300 text-sm transition-all col-span-2 md:col-span-1">
+                        <span>Pernas</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                
+                <div class="bg-cardBg p-5 rounded-xl border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="image" class="text-neon w-4 h-4"></i> Vista Anatômica do Painel
+                    </h3>
+
+                    <!-- PEITORAIS -->
+                    <div id="panel-peito" class="muscle-panel relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900/60 min-h-[160px] flex items-center justify-center">
+                        <img src="" alt="Foto dos Peitorais" class="w-full object-cover max-h-80" onerror="handleImageFallback(this)">
+                        <div class="fallback-label absolute inset-0 flex flex-col items-center justify-center gap-2 text-neon/40">
+                            <i data-lucide="image-off" class="w-10 h-10"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest">Peitorais — coloque sua foto aqui</span> <img src="anatomia-do-peito.jpg" alt="" style="width: 300px; height: auto;">
+                            
+                        </div>
+                    </div>
+
+                    <!-- DORSAIS -->
+                    <div id="panel-costas" class="muscle-panel hidden relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900/60 min-h-[160px] flex items-center justify-center">
+                        <img src="" alt="Foto das Costas / Dorsais" class="w-full object-cover max-h-80" onerror="handleImageFallback(this)">
+                        <div class="fallback-label absolute inset-0 flex flex-col items-center justify-center gap-2 text-neon/40">
+                            <i data-lucide="image-off" class="w-10 h-10"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest">Dorsais — coloque sua foto aqui</span> <img src="anatomia costas.jpg" alt="" style="width: 300px; height: auto;">
+                        </div>
+                    </div>
+
+                    <!-- BÍCEPS -->
+                    <div id="panel-biceps" class="muscle-panel hidden relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900/60 min-h-[160px] flex items-center justify-center">
+                        <img src="" alt="Foto dos Bíceps" class="w-full object-cover max-h-80" onerror="handleImageFallback(this)">
+                        <div class="fallback-label absolute inset-0 flex flex-col items-center justify-center gap-2 text-neon/40">
+                            <i data-lucide="image-off" class="w-10 h-10"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest">Bíceps — coloque sua foto aqui</span> <img src="anatomia biceps.jpg" alt="" style="width: 300px; height: auto;">
+                        </div>
+                    </div>
+
+                    <!-- TRÍCEPS -->
+                    <div id="panel-triceps" class="muscle-panel hidden relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900/60 min-h-[160px] flex items-center justify-center">
+                        <img src="" alt="Foto dos Tríceps" class="w-full object-cover max-h-80" onerror="handleImageFallback(this)">
+                        <div class="fallback-label absolute inset-0 flex flex-col items-center justify-center gap-2 text-neon/40">
+                            <i data-lucide="image-off" class="w-10 h-10"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest">Tríceps — coloque sua foto aqui</span> <img src="triceps.jpg" alt="" style="width: 300px; height: auto;">
+                        </div>
+                    </div>
+
+                    <!-- PERNAS -->
+                    <div id="panel-pernas" class="muscle-panel hidden relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900/60 min-h-[160px] flex items-center justify-center">
+                        <img src="" alt="Foto das Pernas" class="w-full object-cover max-h-80" onerror="handleImageFallback(this)">
+                        <div class="fallback-label absolute inset-0 flex flex-col items-center justify-center gap-2 text-neon/40">
+                            <i data-lucide="image-off" class="w-10 h-10"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest">Pernas — coloque sua foto aqui</span> <img src="perna.jpg" alt="" style="width: 300px; height: auto;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subdivisões Musculares -->
+                <div class="bg-cardBg p-4 rounded-xl border border-slate-800">
+                    <span class="text-xs text-slate-400 block mb-2 font-bold uppercase tracking-wider">Porção Muscular Específica:</span>
+                    <div id="portions-container" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Lista de Exercícios -->
+                <div class="space-y-3">
+                    <h3 class="text-md font-bold text-slate-300 flex items-center gap-2">
+                        <span class="w-1 h-4 bg-neon rounded-full"></span> Exercícios Cadastrados
+                    </h3>
+                    <div id="exercises-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </section>
+
+            <!-- ======================== -->
+            <!-- ABA 2: FICHA ATIVA       -->
+            <!-- ======================== -->
+            <section id="tab-ficha" class="tab-content hidden space-y-6">
+                <div class="bg-cardBg p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold">Rotina Ativa de Trabalho</h2>
+                        <p class="text-slate-400 text-xs mt-0.5">Marque cada série executada para monitorar o seu progresso diário.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800 flex">
+                            <button onclick="changeMethod('ABC')" id="btn-method-ABC"
+                                class="px-3 py-1 text-xs font-black rounded transition-all uppercase bg-neon text-slate-950">Divisão ABC</button>
+                            <button onclick="changeMethod('UL')" id="btn-method-UL"
+                                class="px-3 py-1 text-xs font-black rounded transition-all uppercase text-slate-400">Upper / Lower</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seletor de dias (gerado pelo JS) -->
+                <div class="flex flex-wrap gap-2" id="days-container"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Exercícios do dia -->
+                    <div class="lg:col-span-2 space-y-3" id="active-exercises-container"></div>
+
+                    <!-- Cronômetro de Descanso -->
+                    <div class="bg-cardBg p-5 rounded-xl border border-slate-800 h-fit space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-300 flex items-center gap-2">
+                                <i data-lucide="timer" class="text-neon w-4 h-4"></i> Cronômetro de Descanso
+                            </h3>
+                            <button onclick="toggleMute()" id="btn-mute" class="p-1 rounded text-slate-400 hover:text-neon transition-colors">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="text-center py-6 bg-slate-950/60 rounded-lg border border-slate-800 relative">
+                            <div id="timer-glow" class="absolute inset-0 bg-neon/5 opacity-0 transition-opacity"></div>
+                            <span id="timer-display" class="text-4xl font-mono font-bold text-slate-100">02:00</span>
+                            <p id="timer-status" class="text-[10px] text-slate-500 uppercase mt-1">Status: Pronto</p>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1">
+                            <button onclick="setTimerPreset(60)"  class="py-1 bg-slate-900 rounded text-[10px] font-bold hover:bg-slate-800">1 min</button>
+                            <button onclick="setTimerPreset(90)"  class="py-1 bg-slate-900 rounded text-[10px] font-bold hover:bg-slate-800">1:30</button>
+                            <button onclick="setTimerPreset(120)" class="py-1 bg-slate-900 rounded text-[10px] font-bold hover:bg-slate-800">2 min</button>
+                            <button onclick="setTimerPreset(180)" class="py-1 bg-slate-900 rounded text-[10px] font-bold hover:bg-slate-800">3 min</button>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="toggleTimer()" id="btn-timer-start"
+                                class="flex-1 py-2 bg-neon text-slate-950 font-bold text-sm rounded-lg hover:bg-neon/90">Iniciar</button>
+                            <button onclick="resetTimer()" class="px-3 bg-slate-900 rounded-lg text-slate-300 hover:bg-slate-800">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================== -->
+            <!-- ABA 3: CALCULADORA 1RM   -->
+            <!-- ======================== -->
+            <section id="tab-calculator" class="tab-content hidden space-y-4">
+                <div class="bg-cardBg p-5 rounded-xl border border-slate-800">
+                    <h2 class="text-xl font-bold flex items-center gap-2">
+                        <i data-lucide="calculator" class="text-neon w-5 h-5"></i> Calculadora de Força (1RM)
+                    </h2>
+                    <p class="text-slate-400 text-xs mt-1">Calcule sua carga máxima teórica estimada sem riscos físicos.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-cardBg p-5 rounded-xl border border-slate-800 space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Carga Utilizada (kg)</label>
+                            <input type="number" id="input-weight" placeholder="Ex: 80"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:border-neon focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Repetições Executadas</label>
+                            <input type="number" id="input-reps" placeholder="Ex: 8"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:border-neon focus:outline-none">
+                        </div>
+                        <button onclick="calculateOneRepMax()"
+                            class="w-full py-3 bg-neon text-slate-950 font-bold text-sm rounded-lg hover:bg-neon/90">
+                            Calcular Parâmetros
+                        </button>
+                    </div>
+                    <div class="bg-cardBg p-5 rounded-xl border border-slate-800 space-y-4">
+                        <div class="p-3 bg-slate-950 rounded-lg border border-slate-800 text-center">
+                            <span class="text-[10px] uppercase text-slate-500 font-bold">1RM Estimado</span>
+                            <h4 id="result-1rm" class="text-2xl font-bold text-neon mt-0.5">-- kg</h4>
+                        </div>
+                        <div class="space-y-2">
+                            <span class="text-xs text-slate-400 block font-bold uppercase">Zonas de Intensidade:</span>
+                            <div class="divide-y divide-slate-800 border border-slate-800 rounded-lg bg-slate-950/40 text-xs">
+                                <div class="flex justify-between px-3 py-2">
+                                    <span class="text-slate-400">90% (Força Pura)</span>
+                                    <span id="weight-90" class="font-bold">-- kg</span>
+                                </div>
+                                <div class="flex justify-between px-3 py-2">
+                                    <span class="text-slate-400">80% (Hipertrofia Miofibrilar)</span>
+                                    <span id="weight-80" class="font-bold">-- kg</span>
+                                </div>
+                                <div class="flex justify-between px-3 py-2">
+                                    <span class="text-slate-400">70% (Hipertrofia Volume)</span>
+                                    <span id="weight-70" class="font-bold">-- kg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================== -->
+            <!-- ABA 4: ACESSIBILIDADE    -->
+            <!-- ======================== -->
+            <section id="tab-design" class="tab-content hidden space-y-6">
+                <div class="bg-cardBg p-5 rounded-xl border border-slate-800 space-y-4">
+                    <h2 class="text-lg font-bold flex items-center gap-2 text-white">
+                        <i data-lucide="accessibility" class="text-neon w-5 h-5"></i> Central de Acessibilidade (WCAG)
+                    </h2>
+                    <p class="text-slate-400 text-xs">Configure o visual da aplicação para atender às suas necessidades visuais.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        <button onclick="toggleDarkMode()"
+                            class="p-3 bg-slate-950 border border-slate-800 hover:border-neon text-xs font-bold rounded-lg flex items-center justify-center gap-2">
+                            <i data-lucide="sun-moon" class="w-4 h-4 text-neon"></i> Alternar Tema Claro/Escuro
+                        </button>
+                        <button onclick="toggleHighContrast()"
+                            class="p-3 bg-slate-950 border border-slate-800 hover:border-neon text-xs font-bold rounded-lg flex items-center justify-center gap-2">
+                            <i data-lucide="eye" class="w-4 h-4 text-neon"></i> Alternar Alto Contraste
+                        </button>
+                        <button onclick="resetAccessibility()"
+                            class="p-3 bg-slate-950 border border-slate-800 hover:border-rose-500 text-xs font-bold rounded-lg flex items-center justify-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-500"></i> Redefinir Padrões
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="bg-cardBg p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-slate-200">Escolha de Cores (Psicologia)</h3>
+                        <p class="text-slate-400 leading-relaxed">
+                            A base da interface utiliza o tom escuro <strong class="text-slate-100">Slate 950</strong> para emular foco técnico,
+                            reduzindo a fadiga óptica comum sob fortes luzes fluorescentes de ginásios. O verde-limão neon é aplicado
+                            para mapear as ações urgentes de foco de cliques.
+                        </p>
+                    </div>
+                    <div class="bg-cardBg p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-slate-200">Heurísticas Aplicadas</h3>
+                        <p class="text-slate-400 leading-relaxed">
+                            Prevenção de erros através de controles amplos de toque (mínimo de 44px de tamanho de toque)
+                            e controle estrito de status do sistema (como o indicador online ativo).
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- RODAPÉ -->
+        <footer class="bg-darkBg border-t border-slate-900 py-6 text-center text-[10px] text-slate-500">
+            <p class="font-semibold text-slate-400">Desenvolvimento de Interfaces - CEUB - 2026</p>
+            <p class="mt-1">© Rogério Moreira da Silva (RA: 22551625) - Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- MODAL DE FIM DE DESCANSO -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-cardBg border border-neon/30 p-5 rounded-xl max-w-xs w-full text-center space-y-3">
+            <i data-lucide="bell-ring" class="w-8 h-8 text-neon mx-auto"></i>
+            <h3 class="text-md font-bold text-slate-100">Fim do Descanso!</h3>
+            <p class="text-xs text-slate-400">Prepare-se para iniciar a sua próxima série com intensidade máxima.</p>
+            <button onclick="closeModal()" class="w-full py-2 bg-neon text-slate-950 font-bold text-sm rounded-lg">
+                Voltar ao Treino
+            </button>
+        </div>
+    </div>
+
+    <!-- JS externo -->
+    <script src="script.js"></script>
+</body>
+</html>
